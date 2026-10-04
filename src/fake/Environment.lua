@@ -1,3 +1,5 @@
+-- Creates configurable Roblox test environments and owns their services and injected globals.
+-- Environment state must stay isolated so test order cannot change runtime behavior.
 local fs = require("@lune/fs")
 local serde = require("@lune/serde")
 
@@ -5,6 +7,7 @@ local BrickColor = require("./BrickColor")
 local CFrame = require("./CFrame")
 local ClassData = require("./ClassData")
 local Color3 = require("./Color3")
+local Enum = require("./Enum")
 local InstanceModule = require("./Instance")
 local Random = require("./Random")
 local Scheduler = require("./Scheduler")
@@ -41,13 +44,6 @@ local builtInServiceNames = {
 	"ServerScriptService",
 	"StarterPlayer",
 	"Workspace",
-}
-
-local defaultEnum = {
-	SortDirection = {
-		Ascending = "Ascending",
-		Descending = "Descending",
-	},
 }
 
 local function cloneArray(items)
@@ -121,7 +117,7 @@ local function cloneAvailableServices(availableServices, serviceOverrides)
 	for serviceName, enabled in pairs(availableServices or {}) do
 		assert(
 			type(serviceName) == "string" and type(enabled) == "boolean",
-			'availableServices must be a set of serviceName = true/false entries'
+			"availableServices must be a set of serviceName = true/false entries"
 		)
 		merged[serviceName] = enabled == true
 	end
@@ -226,12 +222,8 @@ local function ensureMountNodes(runtime, mountPath: string)
 		local playerScripts = createChildInstance(runtime, localPlayer, "PlayerScripts", "PlayerScripts")
 		playerScripts.ClassName = "PlayerScripts"
 		local starterPlayer = runtime:getService("StarterPlayer")
-		local starterPlayerScripts = createChildInstance(
-			runtime,
-			starterPlayer,
-			"StarterPlayerScripts",
-			"StarterPlayerScripts"
-		)
+		local starterPlayerScripts =
+			createChildInstance(runtime, starterPlayer, "StarterPlayerScripts", "StarterPlayerScripts")
 		starterPlayerScripts.ClassName = "StarterPlayerScripts"
 
 		local currentNodes = { playerScripts, starterPlayerScripts }
@@ -284,6 +276,7 @@ function Environment.new(config)
 	config = config or {}
 
 	local self = setmetatable({
+		_enums = cloneNestedTable(Enum),
 		_initialConfig = cloneNestedTable(config),
 		_configState = {
 			availableServices = cloneAvailableServices(config.availableServices, config.serviceOverrides),
@@ -807,7 +800,7 @@ function Environment:_createMemoryStoreService()
 						end
 
 						if a.sortKey ~= b.sortKey then
-							if sortDirection == defaultEnum.SortDirection.Descending then
+							if sortDirection == Enum.SortDirection.Descending then
 								return a.sortKey > b.sortKey
 							end
 
@@ -815,7 +808,7 @@ function Environment:_createMemoryStoreService()
 						end
 					end
 
-					if sortDirection == defaultEnum.SortDirection.Descending then
+					if sortDirection == Enum.SortDirection.Descending then
 						return a.key > b.key
 					end
 
@@ -1070,7 +1063,7 @@ function Environment:_refreshGlobals()
 		BrickColor = BrickColor,
 		CFrame = CFrame,
 		Color3 = Color3,
-		Enum = defaultEnum,
+		Enum = self._enums,
 		Instance = self.Instance,
 		Random = Random,
 		UDim = UDim,
@@ -1263,7 +1256,11 @@ function Environment:overrideService(serviceName: string, override)
 	self:_updatePublicConfig()
 	self:_refreshGlobals()
 
-	if activeEnvironment == self and self._installController ~= nil and self._installController.refreshActive ~= nil then
+	if
+		activeEnvironment == self
+		and self._installController ~= nil
+		and self._installController.refreshActive ~= nil
+	then
 		self._installController:refreshActive()
 	end
 end
@@ -1282,7 +1279,7 @@ function Environment:configure(config)
 		for serviceName, enabled in pairs(config.availableServices) do
 			assert(
 				type(serviceName) == "string" and type(enabled) == "boolean",
-				'availableServices must be a set of serviceName = true/false entries'
+				"availableServices must be a set of serviceName = true/false entries"
 			)
 			self._availableServices[serviceName] = enabled == true
 			self._configState.availableServices[serviceName] = enabled == true
@@ -1323,7 +1320,11 @@ function Environment:configure(config)
 
 	self:_refreshGlobals()
 
-	if activeEnvironment == self and self._installController ~= nil and self._installController.refreshActive ~= nil then
+	if
+		activeEnvironment == self
+		and self._installController ~= nil
+		and self._installController.refreshActive ~= nil
+	then
 		self._installController:refreshActive()
 	end
 end
@@ -1443,10 +1444,7 @@ function Environment:loadRojoModelData(parent, modelName: string, modelData)
 		local instance = targetParent:FindFirstChild(nodeName)
 
 		if instance ~= nil then
-			assert(
-				instance.ClassName == className,
-				`{label} exists as {instance.ClassName}, expected {className}`
-			)
+			assert(instance.ClassName == className, `{label} exists as {instance.ClassName}, expected {className}`)
 		else
 			instance = self.Instance.new(className, targetParent)
 			instance.Name = nodeName

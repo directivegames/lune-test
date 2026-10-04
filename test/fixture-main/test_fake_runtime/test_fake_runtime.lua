@@ -1,4 +1,6 @@
+-- Collects runtime behavior cases into one discoverable suite. Separate case modules keep each supported API easy to test and maintain.
 local modules = {
+	require("./enum_cases"),
 	require("./environment_cases"),
 	require("./instance_cases"),
 	require("./signal_and_collection_cases"),

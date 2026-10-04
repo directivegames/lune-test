@@ -17,7 +17,30 @@ The sandbox exposes:
 - `Vector2`
 - `Vector3`
 
-`Enum.SortDirection.Ascending` and `Enum.SortDirection.Descending` are available for fake MemoryStore sorted maps.
+`Enum` exposes Lune's native Roblox enum registry, including `Enum.Material` and `Enum.SortDirection`.
+Each environment owns mutable registry and enum-type tables. Tests can replace, add, or remove
+entries for mocking without affecting existing or future environments. Mocks persist through
+`configure()` and environment installation changes.
+The default values remain native, immutable `EnumItem` objects, preserving equality and `typeof`.
+Their `EnumType` metadata refers to Lune's native enum type, rather than the mutable table.
+Fake MemoryStore sorted maps accept `Enum.SortDirection.Ascending` and `Enum.SortDirection.Descending`.
+
+```lua
+local material = Enum.Material.Slate
+assert(material.Name == "Slate")
+assert(material.Value == 800)
+assert(tostring(material) == "Enum.Material.Slate")
+```
+
+```lua
+local env = createEnvironment()
+local other = createEnvironment()
+local original = other.globals.Enum.SortDirection.Descending
+
+env.globals.Enum.SortDirection.Descending = "mocked"
+assert(env.globals.Enum.SortDirection.Descending == "mocked")
+assert(other.globals.Enum.SortDirection.Descending == original)
+```
 
 ## Supported Instance Classes
 
