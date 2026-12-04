@@ -30,7 +30,9 @@ local defaultAvailableServices = {
 	ReplicatedStorage = true,
 	RunService = true,
 	ServerScriptService = true,
+	ServerStorage = true,
 	StarterPlayer = true,
+	UserInputService = true,
 	Workspace = true,
 }
 
@@ -41,16 +43,13 @@ local builtInServiceNames = {
 	"ReplicatedStorage",
 	"RunService",
 	"ServerScriptService",
+	"ServerStorage",
 	"StarterPlayer",
+	"UserInputService",
 	"Workspace",
 }
 
-local defaultEnum = {
-	SortDirection = {
-		Ascending = "Ascending",
-		Descending = "Descending",
-	},
-}
+local defaultEnum = require("./Enum")
 
 local function cloneArray(items)
 	local copy = {}
@@ -505,6 +504,12 @@ function Environment:_configureInstance(instance)
 	if instance:IsA("Player") then
 		instance.CharacterAdded = Signal.new(`{instance.Name}.CharacterAdded`, self._signalRegistry)
 		instance.CharacterRemoving = Signal.new(`{instance.Name}.CharacterRemoving`, self._signalRegistry)
+		instance.CharacterAppearanceLoaded =
+			Signal.new(`{instance.Name}.CharacterAppearanceLoaded`, self._signalRegistry)
+		-- A fake character has no appearance to load.
+		instance.HasAppearanceLoaded = function()
+			return true
+		end
 		instance.LoadCharacter = function(player)
 			return self:replaceCharacter(player)
 		end
@@ -997,6 +1002,34 @@ function Environment:_createMemoryStoreService()
 	return service
 end
 
+-- No input device: nothing is pressed, the mouse sits at the origin, and the last input was the keyboard. Tests
+-- fire the input signals themselves, or replace these functions.
+function Environment:_createUserInputService()
+	local service = self:_newInstance("UserInputService", self.game, true)
+	service.Name = "UserInputService"
+	service.InputBegan = Signal.new("UserInputService.InputBegan", self._signalRegistry)
+	service.InputEnded = Signal.new("UserInputService.InputEnded", self._signalRegistry)
+	service.InputChanged = Signal.new("UserInputService.InputChanged", self._signalRegistry)
+	service.LastInputTypeChanged = Signal.new("UserInputService.LastInputTypeChanged", self._signalRegistry)
+	service.MouseBehavior = defaultEnum.MouseBehavior.Default
+	service.GetLastInputType = function()
+		return defaultEnum.UserInputType.Keyboard
+	end
+	service.GetFocusedTextBox = function()
+		return nil
+	end
+	service.GetMouseLocation = function()
+		return Vector2.zero
+	end
+	service.IsKeyDown = function()
+		return false
+	end
+	service.IsMouseButtonPressed = function()
+		return false
+	end
+	return service
+end
+
 function Environment:_createGenericService(serviceName: string)
 	if ClassData.isSupported(serviceName) then
 		local service = self:_newInstance(serviceName, self.game, true)
@@ -1025,6 +1058,10 @@ function Environment:_instantiateService(serviceName: string)
 
 	if serviceName == "MemoryStoreService" then
 		return self:_createMemoryStoreService()
+	end
+
+	if serviceName == "UserInputService" then
+		return self:_createUserInputService()
 	end
 
 	return self:_createGenericService(serviceName)
@@ -1249,6 +1286,7 @@ function Environment:replaceCharacter(player, characterConfig, runHooks: boolean
 
 	if runHooks then
 		player.CharacterAdded:Fire(character)
+		player.CharacterAppearanceLoaded:Fire(character)
 	end
 
 	return character

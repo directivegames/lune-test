@@ -189,6 +189,16 @@ function m.servicesDocsPlayersExample()
 	assert(player.Character ~= nil)
 end
 
+function m.servicesDocsUserInputServiceExample()
+	local userInput = game:GetService("UserInputService")
+
+	userInput.IsKeyDown = function(_, keyCode)
+		return keyCode == Enum.KeyCode.W
+	end
+
+	assert(userInput:IsKeyDown(Enum.KeyCode.W))
+end
+
 function m.servicesDocsCollectionServiceExample()
 	local collectionService = game:GetService("CollectionService")
 	local part = Instance.new("Part", workspace)

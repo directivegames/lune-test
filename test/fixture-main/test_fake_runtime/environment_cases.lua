@@ -59,7 +59,9 @@ function m.environmentAvailabilityOverridesAndErrorsAreActionable()
 			Players = false,
 			ReplicatedStorage = false,
 			ServerScriptService = false,
+			ServerStorage = false,
 			StarterPlayer = false,
+			UserInputService = false,
 		},
 		availableInstanceTypes = {
 			"DataModel",
@@ -424,6 +426,50 @@ function m.getServiceReturnsNilForUnavailableServices()
 	assertEqual(env:getService("RunService"), nil)
 	assertEqual(env.game:GetService("RunService"), nil)
 	assert(env:getService("ReplicatedStorage") ~= nil)
+end
+
+function m.serverStorageAndUserInputServiceAreAvailable()
+	local env = createEnvironment({
+		activePlayers = {},
+	})
+	local userInput = env.game:GetService("UserInputService")
+
+	assertEqual(env.game:GetService("ServerStorage").ClassName, "ServerStorage")
+	assertEqual(userInput.MouseBehavior, Enum.MouseBehavior.Default)
+	assertEqual(userInput:GetLastInputType(), Enum.UserInputType.Keyboard)
+	assertEqual(userInput:GetMouseLocation(), Vector2.zero)
+	assert(not userInput:IsKeyDown(Enum.KeyCode.W))
+
+	local began
+	userInput.InputBegan:Connect(function(input)
+		began = input.KeyCode
+	end)
+	userInput.InputBegan:Fire({ KeyCode = Enum.KeyCode.Space }, false)
+	assertEqual(began, Enum.KeyCode.Space)
+end
+
+function m.charactersReportTheirAppearanceLoaded()
+	local env = createEnvironment({
+		activePlayers = {},
+	})
+	local player = env:addPlayer({ name = "Builder" })
+	local loaded
+
+	player.CharacterAppearanceLoaded:Connect(function(character)
+		loaded = character
+	end)
+
+	local character = player:LoadCharacter()
+
+	assertEqual(loaded, character)
+	assert(player:HasAppearanceLoaded())
+end
+
+function m.enumItemsAreTheirNames()
+	assertEqual(Enum.HumanoidStateType.Dead, "Dead")
+	assertEqual(Enum.KeyCode.Q, "Q")
+	assertEqual(Enum.FontWeight.Bold, "Bold")
+	assert(Enum.ContextActionPriority.High.Value > Enum.ContextActionPriority.Default.Value)
 end
 
 return m

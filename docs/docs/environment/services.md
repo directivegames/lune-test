@@ -15,7 +15,9 @@ By default, these services are available:
 - `ReplicatedStorage`
 - `RunService`
 - `ServerScriptService`
+- `ServerStorage`
 - `StarterPlayer`
+- `UserInputService`
 - `Workspace`
 
 Use `availableServices` when creating an environment to limit or extend the service list. It must be a map of `serviceName = true/false` entries.
@@ -104,6 +106,22 @@ assert(player.Character ~= nil)
 ```
 
 Player helpers on the environment include `addPlayer`, `assignLocalPlayer`, `getPlayers`, `removePlayer`, and `replaceCharacter`.
+
+Players have `CharacterAdded`, `CharacterRemoving` and `CharacterAppearanceLoaded`, which fires right after `CharacterAdded`; `HasAppearanceLoaded()` is always true.
+
+## UserInputService
+
+There is no input device: `IsKeyDown` and `IsMouseButtonPressed` return false, `GetMouseLocation()` returns `Vector2.zero`, `GetLastInputType()` returns `Enum.UserInputType.Keyboard`, `GetFocusedTextBox()` returns nil, and `MouseBehavior` is `Enum.MouseBehavior.Default`. Fire `InputBegan`, `InputEnded`, `InputChanged` and `LastInputTypeChanged` to simulate input, or assign your own functions to the service.
+
+```lua
+local userInput = game:GetService("UserInputService")
+
+userInput.IsKeyDown = function(_, keyCode)
+	return keyCode == Enum.KeyCode.W
+end
+
+assert(userInput:IsKeyDown(Enum.KeyCode.W))
+```
 
 ## CollectionService
 

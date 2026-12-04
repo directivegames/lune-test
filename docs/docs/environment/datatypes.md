@@ -19,7 +19,7 @@ The sandbox exposes:
 - `Vector3`
 - `typeof`, which names fake datatypes and instances as Roblox does (`Vector3`, `CFrame`, `Instance`, `RBXScriptSignal`, ...)
 
-`Enum.SortDirection.Ascending` and `Enum.SortDirection.Descending` are available for fake MemoryStore sorted maps.
+Enum items are their names as strings (`Enum.KeyCode.Q == "Q"`), except `Enum.ContextActionPriority`, whose items have a `Value`. The enums are `AnimationPriority`, `ApplyStrokeMode`, `ContextActionPriority`, `ContextActionResult`, `Font`, `FontStyle`, `FontWeight`, `HumanoidHealthDisplayType`, `HumanoidRigType`, `HumanoidStateType`, `KeyCode`, `MouseBehavior`, `NormalId`, `SortDirection`, `UserInputState`, `UserInputType` and `ZIndexBehavior`, with the items game code commonly reads.
 
 ## Supported Instance Classes
 
