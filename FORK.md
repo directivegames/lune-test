@@ -14,6 +14,12 @@ Each change is its own commit on `roblox-mono`, and is listed here.
 | Change | Why |
 | --- | --- |
 | This file | Records the fork and its changes |
+| GUI, constraint, styling, Humanoid and value classes | Game code creates them at load time; they were "Unsupported fake instance type" |
+| Class behaviours: Humanoid state and death, pivots, StyleRule properties; `FindFirstChild(name, recursive)`, `DescendantAdded`, `ResetPropertyToDefault`, mounted modules listed before they are required | Code that kills characters, places models, links UI styles, or lists a folder of modules |
+| Vector `Magnitude` and `Unit`, `Font`, Roblox `typeof` | Common reads that were nil or "table" |
+| ServerStorage, UserInputService, `CharacterAppearanceLoaded`, the input, humanoid, font, animation and UI enums | Client and character code reads them at load time |
+| CFrame with a real rotation, kept and composed by operators | Aiming, facing and teleport code reads LookVector after moving a CFrame |
+| Module tree and bytecode reused across sandboxes | Each case built a fresh sandbox from scratch: Perseus's suite took 280 s, now 40 s |
 
 ## Rules for a change
 
