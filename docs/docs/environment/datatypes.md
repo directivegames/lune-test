@@ -48,6 +48,33 @@ The fake class table supports:
 - `PlayerScripts`
 - `ModuleScript`
 - `LocalScript`
+- `ServerStorage`
+- `UserInputService`
+- `Configuration`
+- `BindableFunction`
+- `ObjectValue`
+- `Humanoid`
+- `Accessory`
+- `Attachment`
+- `Beam`
+- `Weld`
+- `WeldConstraint`
+- `Decal`
+- `Frame`
+- `ImageLabel`
+- `TextLabel`
+- `BillboardGui`
+- `SurfaceGui`
+- `UICorner`
+- `UIStroke`
+- `BoxHandleAdornment`
+- `CylinderHandleAdornment`
+- `StyleSheet`
+- `StyleRule`
+- `StyleDerive`
+- `StyleLink`
+
+These classes have no behaviour beyond properties, attributes and signals. Their Roblox base classes (`GuiObject`, `LayerCollector`, `HandleAdornment`, `JointInstance`, `ValueBase`, and so on) exist for `IsA`, and can't be created.
 
 Service classes and other non-creatable classes are created by the environment, not through `Instance.new`.
 
