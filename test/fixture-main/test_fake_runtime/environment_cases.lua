@@ -55,6 +55,7 @@ function m.environmentAvailabilityOverridesAndErrorsAreActionable()
 	local env = createEnvironment({
 		availableServices = {
 			CollectionService = false,
+			ContextActionService = false,
 			MemoryStoreService = false,
 			Players = false,
 			ReplicatedStorage = false,
@@ -446,6 +447,35 @@ function m.serverStorageAndUserInputServiceAreAvailable()
 	end)
 	userInput.InputBegan:Fire({ KeyCode = Enum.KeyCode.Space }, false)
 	assertEqual(began, Enum.KeyCode.Space)
+end
+
+function m.contextActionServiceRecordsBoundActions()
+	local env = createEnvironment({
+		activePlayers = {},
+	})
+	local actions = env.game:GetService("ContextActionService")
+	local callback = function()
+		return Enum.ContextActionResult.Sink
+	end
+
+	actions:BindAction("Jump", callback, false, Enum.KeyCode.Space)
+	actions:BindActionAtPriority("Aim", callback, true, Enum.ContextActionPriority.High.Value, Enum.KeyCode.Q, Enum.KeyCode.E)
+
+	local aim = actions:GetBoundActionInfo("Aim")
+	assertEqual(aim.priorityLevel, Enum.ContextActionPriority.High.Value)
+	assertEqual(aim.createTouchButton, true)
+	assertEqual(#aim.inputTypes, 2)
+	assertEqual(aim.inputTypes[2], Enum.KeyCode.E)
+	assertEqual(aim.callback, nil)
+	assertEqual(actions:GetBoundActionInfo("Jump").priorityLevel, Enum.ContextActionPriority.Default.Value)
+	assert(actions:GetBoundActionInfo("Jump").stackOrder < aim.stackOrder, "later binds stack above earlier ones")
+
+	actions:UnbindAction("Jump")
+	assertEqual(next(actions:GetBoundActionInfo("Jump")), nil)
+	assert(actions:GetAllBoundActionInfo().Aim ~= nil)
+
+	actions:UnbindAllActions()
+	assertEqual(next(actions:GetAllBoundActionInfo()), nil)
 end
 
 function m.charactersReportTheirAppearanceLoaded()

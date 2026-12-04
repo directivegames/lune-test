@@ -5,11 +5,13 @@ local BrickColor = require("./BrickColor")
 local CFrame = require("./CFrame")
 local ClassData = require("./ClassData")
 local Color3 = require("./Color3")
+local ContextActionService = require("./ContextActionService")
 local Font = require("./Font")
 local InstanceModule = require("./Instance")
 local Random = require("./Random")
 local Scheduler = require("./Scheduler")
 local Signal = require("./Signal")
+local SpatialQueryParams = require("./SpatialQueryParams")
 local UDim = require("./UDim")
 local UDim2 = require("./UDim2")
 local Vector2 = require("./Vector2")
@@ -25,6 +27,7 @@ local activeInstallController = nil
 
 local defaultAvailableServices = {
 	CollectionService = true,
+	ContextActionService = true,
 	MemoryStoreService = true,
 	Players = true,
 	ReplicatedStorage = true,
@@ -38,6 +41,7 @@ local defaultAvailableServices = {
 
 local builtInServiceNames = {
 	"CollectionService",
+	"ContextActionService",
 	"MemoryStoreService",
 	"Players",
 	"ReplicatedStorage",
@@ -1030,6 +1034,13 @@ function Environment:_createUserInputService()
 	return service
 end
 
+function Environment:_createContextActionService()
+	local service = self:_newInstance("ContextActionService", self.game, true)
+	service.Name = "ContextActionService"
+	ContextActionService.install(service)
+	return service
+end
+
 function Environment:_createGenericService(serviceName: string)
 	if ClassData.isSupported(serviceName) then
 		local service = self:_newInstance(serviceName, self.game, true)
@@ -1062,6 +1073,10 @@ function Environment:_instantiateService(serviceName: string)
 
 	if serviceName == "UserInputService" then
 		return self:_createUserInputService()
+	end
+
+	if serviceName == "ContextActionService" then
+		return self:_createContextActionService()
 	end
 
 	return self:_createGenericService(serviceName)
@@ -1112,7 +1127,9 @@ function Environment:_refreshGlobals()
 		Enum = defaultEnum,
 		Font = Font,
 		Instance = self.Instance,
+		OverlapParams = SpatialQueryParams.OverlapParams,
 		Random = Random,
+		RaycastParams = SpatialQueryParams.RaycastParams,
 		UDim = UDim,
 		UDim2 = UDim2,
 		Vector2 = Vector2,

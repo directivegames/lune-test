@@ -409,6 +409,36 @@ function m.fontIsComparableData()
 	assertEqual(Font.fromEnum("Gotham").Family, "Gotham")
 end
 
+-- Code that builds params and passes them on reads Roblox's defaults: it excludes nothing until told to.
+function m.spatialQueryParamsStartWithRobloxDefaults()
+	local raycast = RaycastParams.new()
+	local overlap = OverlapParams.new()
+
+	assertEqual(raycast.FilterType, Enum.RaycastFilterType.Exclude)
+	assertEqual(#raycast.FilterDescendantsInstances, 0)
+	assertEqual(raycast.IgnoreWater, false)
+	assertEqual(raycast.CollisionGroup, "Default")
+	assertEqual(overlap.FilterType, Enum.RaycastFilterType.Exclude)
+	assertEqual(overlap.MaxParts, 0)
+	assertEqual(overlap.RespectCanCollide, false)
+end
+
+function m.spatialQueryParamsAddToFilterWithoutChangingTheOldArray()
+	local params = RaycastParams.new()
+	local first = Instance.new("Part")
+	local second = Instance.new("Part")
+	local third = Instance.new("Part")
+	local original = { first }
+
+	params.FilterDescendantsInstances = original
+	params:AddToFilter(second)
+	params:AddToFilter({ third })
+
+	assertEqual(#params.FilterDescendantsInstances, 3)
+	assertEqual(params.FilterDescendantsInstances[3], third)
+	assertEqual(#original, 1)
+end
+
 function m.typeofNamesRobloxDatatypes()
 	assertEqual(typeof(Vector3.new()), "Vector3")
 	assertEqual(typeof(Vector2.new()), "Vector2")
@@ -417,6 +447,8 @@ function m.typeofNamesRobloxDatatypes()
 	assertEqual(typeof(UDim2.new()), "UDim2")
 	assertEqual(typeof(BrickColor.Red()), "BrickColor")
 	assertEqual(typeof(Font.new("Arial")), "Font")
+	assertEqual(typeof(RaycastParams.new()), "RaycastParams")
+	assertEqual(typeof(OverlapParams.new()), "OverlapParams")
 	assertEqual(typeof(Instance.new("Folder")), "Instance")
 	assertEqual(typeof(Instance.new("Folder").Changed), "RBXScriptSignal")
 	assertEqual(typeof({}), "table")

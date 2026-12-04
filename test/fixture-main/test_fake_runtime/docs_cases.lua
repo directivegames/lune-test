@@ -199,6 +199,35 @@ function m.servicesDocsUserInputServiceExample()
 	assert(userInput:IsKeyDown(Enum.KeyCode.W))
 end
 
+function m.servicesDocsContextActionServiceExample()
+	local actions = game:GetService("ContextActionService")
+	local confirm
+
+	actions.BindActionAtPriority = function(_, _name, callback, _createTouchButton, _priority, ...)
+		if table.find({ ... }, Enum.KeyCode.ButtonA) then
+			confirm = callback
+		end
+	end
+
+	actions:BindActionAtPriority("Confirm", function(_, state)
+		return if state == Enum.UserInputState.Begin then Enum.ContextActionResult.Sink else Enum.ContextActionResult.Pass
+	end, false, Enum.ContextActionPriority.High.Value, Enum.KeyCode.ButtonA)
+
+	assert(confirm("Confirm", Enum.UserInputState.Begin, {}) == Enum.ContextActionResult.Sink)
+end
+
+function m.datatypesDocsRaycastParamsExample()
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params:AddToFilter(workspace)
+
+	workspace.Raycast = function(_, _origin, _direction, given)
+		return if given.FilterType == Enum.RaycastFilterType.Include then nil else {}
+	end
+
+	assert(workspace:Raycast(Vector3.zero, Vector3.new(0, -10, 0), params) == nil)
+end
+
 function m.servicesDocsCollectionServiceExample()
 	local collectionService = game:GetService("CollectionService")
 	local part = Instance.new("Part", workspace)

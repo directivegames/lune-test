@@ -10,6 +10,7 @@ assert(replicatedStorage == game:GetService("ReplicatedStorage"))
 By default, these services are available:
 
 - `CollectionService`
+- `ContextActionService`
 - `MemoryStoreService`
 - `Players`
 - `ReplicatedStorage`
@@ -121,6 +122,29 @@ userInput.IsKeyDown = function(_, keyCode)
 end
 
 assert(userInput:IsKeyDown(Enum.KeyCode.W))
+```
+
+## ContextActionService
+
+`BindAction(name, callback, createTouchButton, ...inputs)`, `BindActionAtPriority(name, callback, createTouchButton, priority, ...inputs)`, `UnbindAction`, `UnbindAllActions`, `GetBoundActionInfo` and `GetAllBoundActionInfo` work as in Roblox: the info has `inputTypes`, `priorityLevel`, `createTouchButton` and `stackOrder`, and no callback. `BindAction` binds at `Enum.ContextActionPriority.Default.Value`.
+
+Nothing presses keys, so a bound callback never runs. To press one, assign your own bind function to the service and keep the callback it gets:
+
+```lua
+local actions = game:GetService("ContextActionService")
+local confirm
+
+actions.BindActionAtPriority = function(_, _name, callback, _createTouchButton, _priority, ...)
+	if table.find({ ... }, Enum.KeyCode.ButtonA) then
+		confirm = callback
+	end
+end
+
+actions:BindActionAtPriority("Confirm", function(_, state)
+	return if state == Enum.UserInputState.Begin then Enum.ContextActionResult.Sink else Enum.ContextActionResult.Pass
+end, false, Enum.ContextActionPriority.High.Value, Enum.KeyCode.ButtonA)
+
+assert(confirm("Confirm", Enum.UserInputState.Begin, {}) == Enum.ContextActionResult.Sink)
 ```
 
 ## CollectionService

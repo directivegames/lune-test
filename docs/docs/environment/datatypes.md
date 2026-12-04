@@ -12,14 +12,16 @@ The sandbox exposes:
 - `Enum`
 - `Font`
 - `Instance`
+- `OverlapParams`
 - `Random`
+- `RaycastParams`
 - `UDim`
 - `UDim2`
 - `Vector2`
 - `Vector3`
 - `typeof`, which names fake datatypes and instances as Roblox does (`Vector3`, `CFrame`, `Instance`, `RBXScriptSignal`, ...)
 
-Enum items are their names as strings (`Enum.KeyCode.Q == "Q"`), except `Enum.ContextActionPriority`, whose items have a `Value`. The enums are `AnimationPriority`, `ApplyStrokeMode`, `ContextActionPriority`, `ContextActionResult`, `Font`, `FontStyle`, `FontWeight`, `HumanoidHealthDisplayType`, `HumanoidRigType`, `HumanoidStateType`, `KeyCode`, `MouseBehavior`, `NormalId`, `SortDirection`, `UserInputState`, `UserInputType` and `ZIndexBehavior`, with the items game code commonly reads.
+Enum items are their names as strings (`Enum.KeyCode.Q == "Q"`), except `Enum.ContextActionPriority`, whose items have a `Value`. The enums are `AnimationPriority`, `ApplyStrokeMode`, `ContextActionPriority`, `ContextActionResult`, `Font`, `FontStyle`, `FontWeight`, `HumanoidHealthDisplayType`, `HumanoidRigType`, `HumanoidStateType`, `KeyCode`, `Material`, `MouseBehavior`, `NormalId`, `PartType`, `RaycastFilterType`, `SortDirection`, `UserInputState`, `UserInputType` and `ZIndexBehavior`, with the items game code commonly reads.
 
 ## Supported Instance Classes
 
@@ -52,6 +54,7 @@ The fake class table supports:
 - `LocalScript`
 - `ServerStorage`
 - `UserInputService`
+- `ContextActionService`
 - `Configuration`
 - `BindableFunction`
 - `ObjectValue`
@@ -288,6 +291,24 @@ Unknown names and numbers fall back to `Medium stone grey`.
 ## Font
 
 `Font` is data: `Font.new(family, weight, style)`, `Font.fromName(name, weight, style)` and `Font.fromEnum(font)` make fonts with `Family`, `Weight` and `Style` (default `Regular` and `Normal`), which compare equal when all three match. `Font.fromEnum` uses the enum's name as the family.
+
+## RaycastParams and OverlapParams
+
+`RaycastParams.new()` and `OverlapParams.new()` make params with Roblox's defaults: an empty `FilterDescendantsInstances`, `FilterType` `Enum.RaycastFilterType.Exclude`, `CollisionGroup` `"Default"`, and `RespectCanCollide` false. RaycastParams also has `IgnoreWater`, and OverlapParams has `MaxParts` (0, no limit). `AddToFilter` takes an instance or an array of them and stores a new filter array.
+
+Nothing casts rays or finds parts: `workspace:Raycast` and the `workspace:GetPartsIn...` methods don't exist. A test that needs hits assigns its own, and can read the params it is given.
+
+```lua
+local params = RaycastParams.new()
+params.FilterType = Enum.RaycastFilterType.Include
+params:AddToFilter(workspace)
+
+workspace.Raycast = function(_, _origin, _direction, given)
+	return if given.FilterType == Enum.RaycastFilterType.Include then nil else {}
+end
+
+assert(workspace:Raycast(Vector3.zero, Vector3.new(0, -10, 0), params) == nil)
+```
 
 ## Random
 

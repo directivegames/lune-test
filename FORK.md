@@ -19,6 +19,7 @@ Each change is its own commit on `roblox-mono`, and is listed here.
 | Vector `Magnitude` and `Unit`, `Font`, Roblox `typeof` | Common reads that were nil or "table" |
 | ServerStorage, UserInputService, `CharacterAppearanceLoaded`, the input, humanoid, font, animation and UI enums | Client and character code reads them at load time |
 | CFrame with a real rotation, kept and composed by operators | Aiming, facing and teleport code reads LookVector after moving a CFrame |
+| ContextActionService, RaycastParams, OverlapParams, and the material, part type and raycast filter enums | Weapon, ability and targeting code builds params and binds actions at load time |
 | Module tree and bytecode reused across sandboxes | Each case built a fresh sandbox from scratch: Perseus's suite took 280 s, now 40 s |
 
 ## Rules for a change

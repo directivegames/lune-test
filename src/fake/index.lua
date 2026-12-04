@@ -32,4 +32,6 @@ return {
 	BrickColor = require("./BrickColor"),
 	Random = require("./Random"),
 	Font = require("./Font"),
+	RaycastParams = require("./SpatialQueryParams").RaycastParams,
+	OverlapParams = require("./SpatialQueryParams").OverlapParams,
 }

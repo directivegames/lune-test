@@ -12,6 +12,7 @@ local nonCreatableClasses = {
 	PlayerScripts = true,
 	ServerStorage = true,
 	UserInputService = true,
+	ContextActionService = true,
 	-- Abstract base classes.
 	Accoutrement = true,
 	FaceInstance = true,
@@ -60,6 +61,7 @@ local parentByClass = {
 	LocalScript = "Instance",
 	ServerStorage = "Instance",
 	UserInputService = "Instance",
+	ContextActionService = "Instance",
 	Configuration = "Instance",
 	BindableFunction = "Instance",
 	ValueBase = "Instance",
