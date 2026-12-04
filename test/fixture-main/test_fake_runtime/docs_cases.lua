@@ -328,6 +328,18 @@ function m.datatypesDocsInstanceApiExample()
 	assert(changed == 10)
 end
 
+function m.datatypesDocsHumanoidExample()
+	local humanoid = Instance.new("Humanoid")
+	local died = false
+
+	humanoid.Died:Connect(function()
+		died = true
+	end)
+
+	humanoid.Health = 0
+	assert(died)
+end
+
 function m.datatypesDocsRbxScriptSignalExample()
 	local signal = RBXScriptSignal.new("Example")
 	local count = 0

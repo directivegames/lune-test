@@ -198,4 +198,20 @@ function m.rojoModelLoadingisIsolated()
 	assert(env2.game:GetService("ReplicatedStorage").Remotes.ClassName == "Folder")
 end
 
+
+function m.mountedModulesAreListedBeforeTheyAreRequired()
+	local names = {}
+
+	for _, child in ipairs(ReplicatedStorage:GetChildren()) do
+		names[child.Name] = child.ClassName
+	end
+
+	assert(names.SomeModule == "ModuleScript")
+	assert(names.UtilModule == "ModuleScript")
+	assert(names["Remotes.model.json"] == nil, "a file that is not a module is not an instance")
+
+	local childModule = ReplicatedStorage:FindFirstChild("ChildModule", true)
+	assert(childModule ~= nil and childModule.Parent == ReplicatedStorage.UtilModule)
+end
+
 return m

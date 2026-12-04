@@ -307,6 +307,7 @@ function sandboxModule.create(manifestMounts, runtimeConfig)
 
 		child = createInstance(name, className or "Folder", parent)
 		child._childResolver = parent._childResolver
+		child._childLister = parent._childLister
 		child._moduleTree = if parent._moduleTree ~= nil then parent._moduleTree.children[name] else nil
 
 		return child
@@ -371,6 +372,30 @@ function sandboxModule.create(manifestMounts, runtimeConfig)
 		return createChild(parent, name, className)
 	end
 
+	local function resolveAllMountedChildren(parent)
+		local moduleTree = parent._moduleTree
+
+		if moduleTree == nil then
+			return
+		end
+
+		local names = {}
+
+		-- An entry without a class is a file that is not a module, such as a .model.json.
+		for name, childTree in pairs(moduleTree.children) do
+			if childTree.className ~= nil then
+				table.insert(names, name)
+			end
+		end
+
+		-- Sorted, so children come in the same order on every run.
+		table.sort(names)
+
+		for _, name in ipairs(names) do
+			resolveMountedChild(parent, name)
+		end
+	end
+
 	local function registerMount(rootInstance, moduleRoot: string)
 		local normalizedModuleRoot = paths.normalizeFilesystemPath(moduleRoot)
 		local mount = {
@@ -383,6 +408,7 @@ function sandboxModule.create(manifestMounts, runtimeConfig)
 		mountByInstance[rootInstance] = mount
 		rootInstance._moduleTree = buildModuleTree(normalizedModuleRoot)
 		rootInstance._childResolver = resolveMountedChild
+		rootInstance._childLister = resolveAllMountedChildren
 
 		return mount
 	end

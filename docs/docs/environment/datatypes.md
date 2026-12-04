@@ -74,7 +74,7 @@ The fake class table supports:
 - `StyleDerive`
 - `StyleLink`
 
-These classes have no behaviour beyond properties, attributes and signals. Their Roblox base classes (`GuiObject`, `LayerCollector`, `HandleAdornment`, `JointInstance`, `ValueBase`, and so on) exist for `IsA`, and can't be created.
+These classes have no behaviour beyond properties, attributes and signals, apart from the ones below. Their Roblox base classes (`GuiObject`, `LayerCollector`, `HandleAdornment`, `JointInstance`, `ValueBase`, and so on) exist for `IsA`, and can't be created.
 
 Service classes and other non-creatable classes are created by the environment, not through `Instance.new`.
 
@@ -94,7 +94,7 @@ assert(part:GetFullName() == "game.Workspace.Things.Block")
 Fake instances support:
 
 - `GetFullName()`
-- `FindFirstChild(name)`
+- `FindFirstChild(name, recursive)`
 - `FindFirstChildOfClass(className)`
 - `FindFirstChildWhichIsA(className, recursive)`
 - `WaitForChild(name, timeout)`
@@ -104,6 +104,7 @@ Fake instances support:
 - `GetPropertyChangedSignal(propertyName)`
 - `SetAttribute(attributeName, value)`
 - `GetAttribute(attributeName)`
+- `ResetPropertyToDefault(propertyName)`
 - `GetAttributeChangedSignal(attributeName)`
 - `AddTag(tag)`
 - `RemoveTag(tag)`
@@ -113,7 +114,9 @@ Fake instances support:
 - `ClearAllChildren()`
 - `Clone()`
 
-Common signals include `Changed`, `ChildAdded`, `ChildRemoved`, `Destroying`, `AncestryChanged`, and `AttributeChanged`.
+Common signals include `Changed`, `ChildAdded`, `ChildRemoved`, `DescendantAdded`, `Destroying`, `AncestryChanged`, and `AttributeChanged`.
+
+Modules in a mounted folder are instances before anything requires them, so `GetChildren`, `GetDescendants` and `FindFirstChild(name, true)` list them.
 
 `BasePart` keeps `Position` and `CFrame` in sync. `NumberValue.Changed` fires with the new value when `Value` changes; other instances use the changed property name.
 
@@ -128,6 +131,32 @@ end)
 value.Value = 10
 assert(changed == 10)
 ```
+
+## Class methods
+
+`BasePart` and `Model` support `GetPivot()` and `PivotTo(cframe)`. Like `CFrame`, they move positions only. A model's pivot is its `PrimaryPart`, or else its first part.
+
+`Humanoid` starts with Roblox's defaults (`Health` and `MaxHealth` 100, `WalkSpeed` 16) and supports:
+
+- `GetState()` and `ChangeState(state)`, which fires `StateChanged(oldState, newState)`
+- `SetStateEnabled(state, enabled)` and `GetStateEnabled(state)`
+- `AddAccessory(accessory)`, which parents the accessory to the humanoid's character
+
+When `Health` drops to 0 or below, the state becomes `Dead` and `Died` fires, once. A humanoid with the `Dead` state disabled stays alive.
+
+```lua
+local humanoid = Instance.new("Humanoid")
+local died = false
+
+humanoid.Died:Connect(function()
+	died = true
+end)
+
+humanoid.Health = 0
+assert(died)
+```
+
+`StyleRule` keeps properties set through `SetProperty` and `SetProperties`, and returns them from `GetProperty` and `GetProperties`. There is no style engine, so they don't change other instances.
 
 ## RBXScriptSignal
 

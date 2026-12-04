@@ -243,4 +243,57 @@ function m.waitForChildToplevelMissingServiceChildReturnsNil()
 	assertEqual(waited, nil)
 end
 
+
+function m.findFirstChildSearchesDescendantsWhenRecursive()
+	local env = createEnvironment({
+		activePlayers = {},
+	})
+	local root = env.Instance.new("Folder")
+	local middle = env.Instance.new("Folder", root)
+	local leaf = env.Instance.new("Part", middle)
+	leaf.Name = "Leaf"
+
+	assertEqual(root:FindFirstChild("Leaf"), nil)
+	assertEqual(root:FindFirstChild("Leaf", true), leaf)
+end
+
+function m.descendantAddedFiresOnEveryAncestor()
+	local env = createEnvironment({
+		activePlayers = {},
+	})
+	local root = env.Instance.new("Folder")
+	local middle = env.Instance.new("Folder", root)
+	local branch = env.Instance.new("Model")
+	local leaf = env.Instance.new("Part", branch)
+	local seenByRoot = {}
+	local seenByMiddle = {}
+
+	root.DescendantAdded:Connect(function(descendant)
+		table.insert(seenByRoot, descendant)
+	end)
+	middle.DescendantAdded:Connect(function(descendant)
+		table.insert(seenByMiddle, descendant)
+	end)
+
+	branch.Parent = middle
+
+	assertSequenceEqual(seenByRoot, { branch, leaf }, "root descendants")
+	assertSequenceEqual(seenByMiddle, { branch, leaf }, "middle descendants")
+end
+
+function m.resetPropertyToDefaultRestoresTheClassDefault()
+	local env = createEnvironment({
+		activePlayers = {},
+	})
+	local part = env.Instance.new("Part")
+	part.Transparency = 0.5
+	part.Color = "Red"
+
+	part:ResetPropertyToDefault("Transparency")
+	part:ResetPropertyToDefault("Color")
+
+	assertEqual(part.Transparency, 0)
+	assertEqual(part.Color, nil)
+end
+
 return m

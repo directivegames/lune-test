@@ -8,6 +8,38 @@ local Instance = {}
 local InstanceMethods = {}
 local InstanceMetatable = {}
 
+-- Methods, signals and property hooks of particular classes, inherited by their subclasses.
+local classBehaviours = {
+	Humanoid = require("./Humanoid"),
+	PVInstance = require("./PVInstance"),
+	StyleRule = require("./StyleRule"),
+}
+
+local function forEachBehaviour(className: string, callback)
+	local cursor = className
+
+	while cursor ~= nil do
+		local behaviour = classBehaviours[cursor]
+
+		if behaviour ~= nil and callback(behaviour) then
+			return
+		end
+
+		cursor = ClassData.getParent(cursor)
+	end
+end
+
+local function findClassMethod(className: string, key)
+	local method = nil
+
+	forEachBehaviour(className, function(behaviour)
+		method = behaviour.methods[key]
+		return method ~= nil
+	end)
+
+	return method
+end
+
 local function cloneArray(items)
 	local copy = {}
 
@@ -36,6 +68,15 @@ local function resolveChildByName(self, name: string, allowMountResolution: bool
 	end
 
 	return nil
+end
+
+-- Creates the children a mounted folder has not created yet, so listing them sees every module, as in Roblox.
+local function resolveAllChildren(self)
+	local childLister = rawget(self, "_childLister")
+
+	if childLister ~= nil then
+		childLister(self)
+	end
 end
 
 local function formatChildWaitPath(self, name: string): string
@@ -188,6 +229,31 @@ local function addToParent(parent, child)
 	table.insert(parent._children, child)
 	updateNamedChildLookup(parent, child.Name)
 	getSignal(parent, "ChildAdded"):Fire(child)
+
+	-- Each ancestor gets DescendantAdded for the child and then for each of its descendants. Mounted modules not
+	-- created yet fire theirs when they are.
+	local added = { child }
+	local index = 1
+
+	while index <= #added do
+		for _, descendant in ipairs(rawget(added[index], "_children")) do
+			table.insert(added, descendant)
+		end
+
+		index += 1
+	end
+
+	local ancestor = parent
+
+	while ancestor ~= nil do
+		local signal = getSignal(ancestor, "DescendantAdded")
+
+		for _, instance in ipairs(added) do
+			signal:Fire(instance)
+		end
+
+		ancestor = rawget(ancestor, "_parent")
+	end
 end
 
 local function remapCloneValue(value, cloneMap)
@@ -296,6 +362,14 @@ local function setProperty(self, propertyName: string, value)
 
 	if oldValue ~= value then
 		firePropertyChanged(self, propertyName, value)
+
+		forEachBehaviour(self.ClassName, function(behaviour)
+			if behaviour.propertyChanged ~= nil then
+				behaviour.propertyChanged(self, propertyName, oldValue, value)
+			end
+
+			return false
+		end)
 	end
 end
 
@@ -311,11 +385,25 @@ function InstanceMethods:GetFullName()
 	return table.concat(parts, ".")
 end
 
-function InstanceMethods:FindFirstChild(name: string)
-	return resolveChildByName(self, name, true)
+function InstanceMethods:FindFirstChild(name: string, recursive: boolean?)
+	local child = resolveChildByName(self, name, true)
+
+	if child ~= nil or not recursive then
+		return child
+	end
+
+	for _, descendant in ipairs(self:GetDescendants()) do
+		if descendant.Name == name then
+			return descendant
+		end
+	end
+
+	return nil
 end
 
 function InstanceMethods:FindFirstChildOfClass(className: string)
+	resolveAllChildren(self)
+
 	for _, child in ipairs(self._children) do
 		if child.ClassName == className then
 			return child
@@ -326,6 +414,8 @@ function InstanceMethods:FindFirstChildOfClass(className: string)
 end
 
 function InstanceMethods:FindFirstChildWhichIsA(className: string, recursive: boolean?)
+	resolveAllChildren(self)
+
 	for _, child in ipairs(self._children) do
 		if child:IsA(className) then
 			return child
@@ -364,16 +454,19 @@ function InstanceMethods:WaitForChild(name: string, timeout: number?)
 end
 
 function InstanceMethods:GetChildren()
+	resolveAllChildren(self)
 	return cloneArray(self._children)
 end
 
 function InstanceMethods:GetDescendants()
 	local descendants = {}
+	resolveAllChildren(self)
 	local stack = cloneArray(self._children)
 
 	while #stack > 0 do
 		local child = table.remove(stack, 1)
 		table.insert(descendants, child)
+		resolveAllChildren(child)
 
 		for _, grandChild in ipairs(child._children) do
 			table.insert(stack, grandChild)
@@ -416,6 +509,20 @@ function InstanceMethods:SetAttribute(attributeName: string, value)
 	end
 
 	getSignal(self, "AttributeChanged"):Fire(attributeName)
+end
+
+-- Hands a property back to its default; with no style engine, styles don't take over.
+function InstanceMethods:ResetPropertyToDefault(propertyName: string)
+	local defaults = ClassData.getDefaults(self.ClassName)
+	local propertyPresence = rawget(self, "_propertyPresence")
+
+	if defaults[propertyName] ~= nil then
+		self[propertyName] = defaults[propertyName]
+	elseif propertyPresence[propertyName] then
+		rawget(self, "_properties")[propertyName] = nil
+		propertyPresence[propertyName] = nil
+		firePropertyChanged(self, propertyName, nil)
+	end
 end
 
 function InstanceMethods:GetAttribute(attributeName: string)
@@ -532,7 +639,7 @@ function InstanceMetatable.__index(self, key)
 		return rawget(self, "_parent")
 	end
 
-	local method = InstanceMethods[key]
+	local method = InstanceMethods[key] or findClassMethod(rawget(self, "ClassName"), key)
 
 	if method ~= nil then
 		return method
@@ -610,9 +717,18 @@ local function createInstance(className: string, parent, config)
 	getSignal(self, "Changed")
 	getSignal(self, "ChildAdded")
 	getSignal(self, "ChildRemoved")
+	getSignal(self, "DescendantAdded")
 	getSignal(self, "Destroying")
 	getSignal(self, "AncestryChanged")
 	getSignal(self, "AttributeChanged")
+
+	forEachBehaviour(className, function(behaviour)
+		for _, signalName in ipairs(behaviour.signals or {}) do
+			getSignal(self, signalName)
+		end
+
+		return false
+	end)
 
 	for key, value in pairs(defaults) do
 		self._properties[key] = value
