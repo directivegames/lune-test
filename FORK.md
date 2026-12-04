@@ -20,6 +20,7 @@ Each change is its own commit on `roblox-mono`, and is listed here.
 | ServerStorage, UserInputService, `CharacterAppearanceLoaded`, the input, humanoid, font, animation and UI enums | Client and character code reads them at load time |
 | CFrame with a real rotation, kept and composed by operators | Aiming, facing and teleport code reads LookVector after moving a CFrame |
 | ContextActionService, RaycastParams, OverlapParams, and the material, part type and raycast filter enums | Weapon, ability and targeting code builds params and binds actions at load time |
+| `MeshPart`, and `Part.Shape` starting as `Block` | Placement code trusts a block Part's bounds, which are its shape, and checks a mesh's real geometry |
 | Module tree and bytecode reused across sandboxes | Each case built a fresh sandbox from scratch: Perseus's suite took 280 s, now 40 s |
 
 ## Rules for a change

@@ -439,6 +439,17 @@ function m.spatialQueryParamsAddToFilterWithoutChangingTheOldArray()
 	assertEqual(#original, 1)
 end
 
+function m.partsAreBlocksAndMeshPartsAreOnlyBaseParts()
+	local block = Instance.new("Part")
+	assertEqual(block.Shape, Enum.PartType.Block)
+
+	local mesh = Instance.new("MeshPart")
+	assert(mesh:IsA("BasePart"))
+	assert(not mesh:IsA("Part"))
+	assertEqual(mesh.MeshId, "")
+	assertEqual(mesh.CanCollide, true)
+end
+
 function m.typeofNamesRobloxDatatypes()
 	assertEqual(typeof(Vector3.new()), "Vector3")
 	assertEqual(typeof(Vector2.new()), "Vector2")

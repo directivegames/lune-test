@@ -36,6 +36,7 @@ The fake class table supports:
 - `Workspace`
 - `BasePart`
 - `Part`
+- `MeshPart`
 - `SpawnLocation`
 - `NumberValue`
 - `RemoteEvent`
@@ -123,7 +124,7 @@ Common signals include `Changed`, `ChildAdded`, `ChildRemoved`, `DescendantAdded
 
 Modules in a mounted folder are instances before anything requires them, so `GetChildren`, `GetDescendants` and `FindFirstChild(name, true)` list them.
 
-`BasePart` keeps `Position` and `CFrame` in sync. `NumberValue.Changed` fires with the new value when `Value` changes; other instances use the changed property name.
+`BasePart` keeps `Position` and `CFrame` in sync. A `Part` starts as a block (`Shape` is `Enum.PartType.Block`); a `MeshPart` is a `BasePart` but not a `Part`, with an empty `MeshId` and `TextureID`. `NumberValue.Changed` fires with the new value when `Value` changes; other instances use the changed property name.
 
 ```lua
 local value = Instance.new("NumberValue")

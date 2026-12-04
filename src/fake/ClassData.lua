@@ -43,6 +43,7 @@ local parentByClass = {
 	Workspace = "Model",
 	BasePart = "PVInstance",
 	Part = "BasePart",
+	MeshPart = "BasePart",
 	SpawnLocation = "BasePart",
 	NumberValue = "Instance",
 	RemoteEvent = "Instance",
@@ -118,7 +119,13 @@ local defaultPropsByClass = {
 		CanCollide = true,
 		Transparency = 0,
 	},
-	Part = {},
+	Part = {
+		Shape = "Block",
+	},
+	MeshPart = {
+		MeshId = "",
+		TextureID = "",
+	},
 	SpawnLocation = {
 		Neutral = true,
 	},
