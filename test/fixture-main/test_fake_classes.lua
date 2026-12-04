@@ -360,6 +360,46 @@ function m.instanceCloneCopiesHierarchyPropertiesAttributesAndTags()
 end
 
 
+function m.cframeOperatorsKeepAndComposeRotation()
+	local quarter = CFrame.Angles(0, math.pi / 2, 0)
+	local placed = CFrame.new(1, 2, 3) * quarter
+
+	-- A quarter turn about Y takes local -Z (forward) to world -X.
+	assertVectorClose(placed.LookVector, Vector3.new(-1, 0, 0), "composed look")
+	assertVectorClose(placed * Vector3.new(0, 0, -2), Vector3.new(-1, 2, 3), "point through rotation")
+	assertVectorClose((placed + Vector3.new(0, 5, 0)).LookVector, Vector3.new(-1, 0, 0), "addition keeps rotation")
+	assertVectorClose((placed * placed:Inverse()).Position, Vector3.zero, "inverse position")
+	assertVectorClose((placed * placed:Inverse()).LookVector, Vector3.new(0, 0, -1), "inverse rotation")
+	assertVectorClose(placed:ToObjectSpace(placed * CFrame.new(0, 0, -4)).Position, Vector3.new(0, 0, -4), "object space")
+	assertVectorClose(placed:VectorToWorldSpace(Vector3.new(1, 0, 0)), Vector3.new(0, 0, -1), "vector to world")
+	assertVectorClose(placed.Rotation.Position, Vector3.zero, "Rotation drops the position")
+	assert(CFrame.new(1, 2, 3) ~= placed, "a rotated CFrame differs from an unrotated one")
+
+	local axisAngle = CFrame.fromAxisAngle(Vector3.yAxis, math.pi / 2)
+	assertVectorClose(axisAngle.LookVector, quarter.LookVector, "fromAxisAngle")
+	local matrix = CFrame.fromMatrix(Vector3.zero, Vector3.new(0, 0, -1), Vector3.yAxis)
+	assertVectorClose(matrix.LookVector, Vector3.new(-1, 0, 0), "fromMatrix")
+
+	local _, yaw = CFrame.lookAt(Vector3.zero, Vector3.new(-1, 0, 0)):ToOrientation()
+	assertClose(yaw, math.pi / 2, 1e-6, "lookAt yaw")
+end
+
+function m.partsAndModelsKeepRotationWhenMoved()
+	local part = Instance.new("Part")
+	part.CFrame = CFrame.lookAt(Vector3.zero, Vector3.new(1, 0, 0))
+	part.Position = Vector3.new(0, 10, 0)
+	assertVectorClose(part.CFrame.LookVector, Vector3.new(1, 0, 0), "moving keeps the facing")
+
+	local model = Instance.new("Model")
+	local root = Instance.new("Part", model)
+	local arm = Instance.new("Part", model)
+	arm.Position = Vector3.new(0, 0, -2)
+	model.PrimaryPart = root
+
+	model:PivotTo(CFrame.new(5, 0, 0) * CFrame.Angles(0, math.pi / 2, 0))
+	assertVectorClose(arm.Position, Vector3.new(3, 0, 0), "the arm swings with the model")
+end
+
 function m.fontIsComparableData()
 	local font = Font.new("rbxasset://fonts/families/GothamSSm.json", "Bold")
 

@@ -136,7 +136,7 @@ assert(changed == 10)
 
 ## Class methods
 
-`BasePart` and `Model` support `GetPivot()` and `PivotTo(cframe)`. Like `CFrame`, they move positions only. A model's pivot is its `PrimaryPart`, or else its first part.
+`BasePart` and `Model` support `GetPivot()` and `PivotTo(cframe)`, which moves and turns every part with the pivot. A model's pivot is its `PrimaryPart`, or else its first part.
 
 `Humanoid` starts with Roblox's defaults (`Health` and `MaxHealth` 100, `WalkSpeed` 16) and supports:
 
@@ -208,26 +208,32 @@ assert(a:Dot(b) == 32)
 
 ## CFrame
 
-`CFrame` supports:
+`CFrame` is a position and a rotation. It supports:
 
 - `CFrame.new(x, y, z)`
 - `CFrame.new(vector3)`
 - `CFrame.identity`
-- `CFrame.lookAt(position, target)`
+- `CFrame.lookAt(position, target, up)`
 - `CFrame.Angles(x, y, z)`
 - `CFrame.fromEulerAnglesXYZ(x, y, z)`
 - `CFrame.fromEulerAnglesYXZ(x, y, z)`
 - `CFrame.fromOrientation(x, y, z)`
-- `LookVector`, `RightVector` and `UpVector`
-- `PointToObjectSpace(point)`
-- `ToObjectSpace(cframe)`
+- `CFrame.fromAxisAngle(axis, angle)`
+- `CFrame.fromMatrix(position, rightVector, upVector, backVector)`
+- `Position`, `Rotation`, `X`, `Y`, `Z`
+- `LookVector`, `RightVector`, `UpVector`, `XVector`, `YVector`, `ZVector`
 - `ToOrientation()`
 - `ToEulerAnglesXYZ()`
 - `Lerp(other, alpha)`
 - `Inverse()`
-- multiplication, addition, subtraction, equality, and string conversion
+- `ToWorldSpace(cframe)` and `ToObjectSpace(cframe)`
+- `PointToWorldSpace(point)` and `PointToObjectSpace(point)`
+- `VectorToWorldSpace(vector)` and `VectorToObjectSpace(vector)`
+- multiplication (`CFrame * CFrame`, `CFrame * Vector3`), addition and subtraction of a `Vector3`, equality, and string conversion
 
-Constructors with a rotation (`Angles`, `fromEulerAngles*`, `fromOrientation`, `lookAt`) give the rotation axes Roblox gives, and `PointToObjectSpace` uses them. Operators, `Lerp`, `Inverse` and `ToObjectSpace` keep only the position.
+Operators compose and keep rotation as in Roblox. `Lerp` moves the position but doesn't interpolate the rotation. `ToOrientation` and `ToEulerAnglesXYZ` return the angles a constructor was given, or else the angles of the rotation.
+
+Setting a part's `Position` keeps its rotation.
 
 ## Color3
 

@@ -1,4 +1,4 @@
--- Pivots for BasePart and Model. Like the CFrame fake, they move positions only.
+-- Pivots for BasePart and Model.
 
 local CFrame = require("./CFrame")
 
@@ -46,10 +46,11 @@ function PVInstance.methods:PivotTo(target)
 		return
 	end
 
-	local offset = target.Position - self:GetPivot().Position
+	-- Every part keeps its place relative to the pivot.
+	local fromPivot = target * self:GetPivot():Inverse()
 
 	for _, part in ipairs(collectParts(self)) do
-		part.CFrame = part.CFrame + offset
+		part.CFrame = fromPivot * part.CFrame
 	end
 end
 

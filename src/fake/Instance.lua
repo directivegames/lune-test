@@ -15,29 +15,40 @@ local classBehaviours = {
 	StyleRule = require("./StyleRule"),
 }
 
-local function forEachBehaviour(className: string, callback)
-	local cursor = className
+-- The behaviours of a class and its ancestors, nearest first. Cached: property reads look methods up here.
+local behavioursByClass = {}
 
-	while cursor ~= nil do
-		local behaviour = classBehaviours[cursor]
+local function behavioursOf(className: string)
+	local behaviours = behavioursByClass[className]
 
-		if behaviour ~= nil and callback(behaviour) then
-			return
+	if behaviours == nil then
+		behaviours = {}
+		local cursor = className
+
+		while cursor ~= nil do
+			if classBehaviours[cursor] ~= nil then
+				table.insert(behaviours, classBehaviours[cursor])
+			end
+
+			cursor = ClassData.getParent(cursor)
 		end
 
-		cursor = ClassData.getParent(cursor)
+		behavioursByClass[className] = behaviours
 	end
+
+	return behaviours
 end
 
 local function findClassMethod(className: string, key)
-	local method = nil
+	for _, behaviour in ipairs(behavioursOf(className)) do
+		local method = behaviour.methods[key]
 
-	forEachBehaviour(className, function(behaviour)
-		method = behaviour.methods[key]
-		return method ~= nil
-	end)
+		if method ~= nil then
+			return method
+		end
+	end
 
-	return method
+	return nil
 end
 
 local function cloneArray(items)
@@ -195,8 +206,11 @@ local function setBasePartSpatialProperty(self, propertyName: string, value)
 	local properties = rawget(self, "_properties")
 
 	if propertyName == "Position" then
+		-- Moving a part keeps its rotation.
 		properties.Position = value
-		properties.CFrame = CFrame.new(value)
+		properties.CFrame = if properties.CFrame ~= nil
+			then properties.CFrame + (value - properties.CFrame.Position)
+			else CFrame.new(value)
 		firePropertyChanged(self, "Position", value)
 		firePropertyChanged(self, "CFrame", properties.CFrame)
 		return true
@@ -363,13 +377,11 @@ local function setProperty(self, propertyName: string, value)
 	if oldValue ~= value then
 		firePropertyChanged(self, propertyName, value)
 
-		forEachBehaviour(self.ClassName, function(behaviour)
+		for _, behaviour in ipairs(behavioursOf(self.ClassName)) do
 			if behaviour.propertyChanged ~= nil then
 				behaviour.propertyChanged(self, propertyName, oldValue, value)
 			end
-
-			return false
-		end)
+		end
 	end
 end
 
@@ -722,13 +734,11 @@ local function createInstance(className: string, parent, config)
 	getSignal(self, "AncestryChanged")
 	getSignal(self, "AttributeChanged")
 
-	forEachBehaviour(className, function(behaviour)
+	for _, behaviour in ipairs(behavioursOf(className)) do
 		for _, signalName in ipairs(behaviour.signals or {}) do
 			getSignal(self, signalName)
 		end
-
-		return false
-	end)
+	end
 
 	for key, value in pairs(defaults) do
 		self._properties[key] = value
