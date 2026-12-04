@@ -2,6 +2,7 @@ local fs = require("@lune/fs")
 
 local Environment = require("../fake/Environment")
 local fake = require("../fake/index")
+local moduleCache = require("./module_cache")
 local moduleResolution = require("./module_resolution")
 local paths = require("./paths")
 
@@ -317,44 +318,6 @@ function sandboxModule.create(manifestMounts, runtimeConfig)
 		return environment:getService(serviceName)
 	end
 
-	local function buildModuleTree(moduleRoot: string)
-		local tree = {
-			children = {},
-		}
-
-		if not fs.isDir(moduleRoot) then
-			return tree
-		end
-
-		for _, entryName in ipairs(fs.readDir(moduleRoot)) do
-			local entryPath = paths.normalizeFilesystemPath(paths.pathJoin(moduleRoot, entryName))
-			local moduleName = entryName:gsub("%.luau?$", "")
-
-			if moduleName == "init" and fs.isFile(entryPath) then
-				tree.className = "ModuleScript"
-			else
-				local childTree = tree.children[moduleName]
-
-				if childTree == nil then
-					childTree = {
-						children = {},
-					}
-					tree.children[moduleName] = childTree
-				end
-
-				if fs.isDir(entryPath) then
-					local nestedTree = buildModuleTree(entryPath)
-					childTree.className = nestedTree.className or "Folder"
-					childTree.children = nestedTree.children
-				elseif fs.isFile(entryPath) and entryName:match("%.luau?$") then
-					childTree.className = "ModuleScript"
-				end
-			end
-		end
-
-		return tree
-	end
-
 	local function resolveMountedChild(parent, name: string)
 		local moduleTree = parent._moduleTree
 
@@ -406,7 +369,7 @@ function sandboxModule.create(manifestMounts, runtimeConfig)
 
 		table.insert(mounts, mount)
 		mountByInstance[rootInstance] = mount
-		rootInstance._moduleTree = buildModuleTree(normalizedModuleRoot)
+		rootInstance._moduleTree = moduleCache.moduleTree(normalizedModuleRoot)
 		rootInstance._childResolver = resolveMountedChild
 		rootInstance._childLister = resolveAllMountedChildren
 
@@ -691,7 +654,7 @@ function sandboxModule.create(manifestMounts, runtimeConfig)
 		assert(sourceFilePath ~= nil, `missing module source for {modulePath}`)
 
 		local moduleSource = fs.readFile(sourceFilePath)
-		local moduleChunk, moduleCompileErr = loadstring(moduleSource, "@" .. modulePath)
+		local moduleChunk, moduleCompileErr = moduleCache.load(moduleSource, "@" .. modulePath)
 
 		if not moduleChunk then
 			error(moduleCompileErr, 0)
