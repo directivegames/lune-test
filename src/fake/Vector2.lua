@@ -1,5 +1,15 @@
 local Vector2 = {}
-Vector2.__index = Vector2
+
+function Vector2.__index(self, key)
+	if key == "Magnitude" then
+		return math.sqrt(self.X * self.X + self.Y * self.Y)
+	elseif key == "Unit" then
+		local magnitude = self.Magnitude
+		return Vector2.new(self.X / magnitude, self.Y / magnitude)
+	end
+
+	return Vector2[key]
+end
 
 function Vector2.new(x: number?, y: number?)
 	return setmetatable({

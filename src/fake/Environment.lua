@@ -5,6 +5,7 @@ local BrickColor = require("./BrickColor")
 local CFrame = require("./CFrame")
 local ClassData = require("./ClassData")
 local Color3 = require("./Color3")
+local Font = require("./Font")
 local InstanceModule = require("./Instance")
 local Random = require("./Random")
 local Scheduler = require("./Scheduler")
@@ -13,6 +14,7 @@ local UDim = require("./UDim")
 local UDim2 = require("./UDim2")
 local Vector2 = require("./Vector2")
 local Vector3 = require("./Vector3")
+local robloxTypeof = require("./typeof")
 local paths = require("../runner/paths")
 
 local Environment = {}
@@ -1071,6 +1073,7 @@ function Environment:_refreshGlobals()
 		CFrame = CFrame,
 		Color3 = Color3,
 		Enum = defaultEnum,
+		Font = Font,
 		Instance = self.Instance,
 		Random = Random,
 		UDim = UDim,
@@ -1079,6 +1082,7 @@ function Environment:_refreshGlobals()
 		Vector3 = Vector3,
 		game = self.game,
 		task = self.task,
+		typeof = robloxTypeof,
 	}
 
 	for serviceName in pairs(self._services) do

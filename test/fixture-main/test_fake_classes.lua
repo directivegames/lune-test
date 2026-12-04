@@ -136,7 +136,53 @@ function m.cframeOrientationAndLookAt()
 	assertClose(ox, 0.7, 1e-6, "fromOrientation x")
 	assertClose(oy, 0.8, 1e-6, "fromOrientation y")
 	assertClose(oz, 0.9, 1e-6, "fromOrientation z")
-	assertVector3Equal(lookAt.LookVector, 0, 0, -10)
+	assertVector3Equal(lookAt.LookVector, 0, 0, -1)
+end
+
+local function assertVectorClose(actual, expected, label)
+	assertClose((actual - expected).Magnitude, 0, 1e-6, label)
+end
+
+function m.vectorMagnitudeAndUnit()
+	assertEqual(Vector3.new(2, 3, 6).Magnitude, 7)
+	assertVector3Equal(Vector3.new(0, 0, 5).Unit, 0, 0, 1)
+	assertEqual(Vector2.new(3, 4).Magnitude, 5)
+	assertVector2Equal(Vector2.new(0, 2).Unit, 0, 1)
+end
+
+function m.cframeRotationAxesFollowRoblox()
+	local plain = CFrame.new(1, 2, 3)
+	assertVector3Equal(plain.LookVector, 0, 0, -1)
+	assertVector3Equal(plain.RightVector, 1, 0, 0)
+	assertVector3Equal(plain.UpVector, 0, 1, 0)
+
+	-- Turning a quarter left about Y looks down -X.
+	local yaw = CFrame.fromOrientation(0, math.pi / 2, 0)
+	assertVectorClose(yaw.LookVector, Vector3.new(-1, 0, 0), "yaw look")
+	assertVectorClose(yaw.RightVector, Vector3.new(0, 0, -1), "yaw right")
+
+	-- fromOrientation applies Y, then X, then Z; Angles applies X, then Y, then Z.
+	local x, y, z = 0.3, 0.7, 0.2
+	local cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
+	local yxz = CFrame.fromEulerAnglesYXZ(x, y, z)
+	assertVectorClose(yxz.LookVector, Vector3.new(-sy * cx, sx, -cy * cx), "YXZ look")
+	assertVectorClose(yxz.RightVector, Vector3.new(cy * cz + sy * sx * sz, cx * sz, -sy * cz + cy * sx * sz), "YXZ right")
+	assertVectorClose(CFrame.Angles(x, y, z).LookVector, Vector3.new(-sy, sx * cy, -cx * cy), "XYZ look")
+
+	local lookAt = CFrame.lookAt(Vector3.new(0, 0, 0), Vector3.new(10, 0, 0))
+	assertVectorClose(lookAt.LookVector, Vector3.new(1, 0, 0), "lookAt look")
+	assertVectorClose(lookAt.RightVector, Vector3.new(0, 0, 1), "lookAt right")
+	assertVectorClose(lookAt.UpVector, Vector3.new(0, 1, 0), "lookAt up")
+end
+
+function m.cframeObjectSpace()
+	local origin = CFrame.new(10, 0, 0)
+	assertVector3Equal(origin:PointToObjectSpace(Vector3.new(12, 1, 0)), 2, 1, 0)
+	assertEqual(origin:ToObjectSpace(CFrame.new(10, 5, 0)), CFrame.new(0, 5, 0))
+
+	-- A point in front of a CFrame is at negative Z in its space.
+	local facingX = CFrame.lookAt(Vector3.zero, Vector3.new(1, 0, 0))
+	assertVectorClose(facingX:PointToObjectSpace(Vector3.new(4, 0, 0)), Vector3.new(0, 0, -4), "in front")
 end
 
 function m.brickColorConstructorsAndEquality()
@@ -311,6 +357,30 @@ function m.instanceCloneCopiesHierarchyPropertiesAttributesAndTags()
 	assertEqual(value.Value, 7)
 	assertEqual(root:GetAttribute("Label"), "Original")
 	assert(root:FindFirstChild("ClonedHandle") == nil)
+end
+
+
+function m.fontIsComparableData()
+	local font = Font.new("rbxasset://fonts/families/GothamSSm.json", "Bold")
+
+	assertEqual(font.Weight, "Bold")
+	assertEqual(font.Style, "Normal")
+	assertEqual(font, Font.fromName("GothamSSm", "Bold"))
+	assertEqual(Font.fromEnum("Gotham").Family, "Gotham")
+end
+
+function m.typeofNamesRobloxDatatypes()
+	assertEqual(typeof(Vector3.new()), "Vector3")
+	assertEqual(typeof(Vector2.new()), "Vector2")
+	assertEqual(typeof(CFrame.new()), "CFrame")
+	assertEqual(typeof(Color3.new(0, 0, 0)), "Color3")
+	assertEqual(typeof(UDim2.new()), "UDim2")
+	assertEqual(typeof(BrickColor.Red()), "BrickColor")
+	assertEqual(typeof(Font.new("Arial")), "Font")
+	assertEqual(typeof(Instance.new("Folder")), "Instance")
+	assertEqual(typeof(Instance.new("Folder").Changed), "RBXScriptSignal")
+	assertEqual(typeof({}), "table")
+	assertEqual(typeof(1), "number")
 end
 
 return m

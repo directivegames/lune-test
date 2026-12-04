@@ -10,12 +10,14 @@ The sandbox exposes:
 - `CFrame`
 - `Color3`
 - `Enum`
+- `Font`
 - `Instance`
 - `Random`
 - `UDim`
 - `UDim2`
 - `Vector2`
 - `Vector3`
+- `typeof`, which names fake datatypes and instances as Roblox does (`Vector3`, `CFrame`, `Instance`, `RBXScriptSignal`, ...)
 
 `Enum.SortDirection.Ascending` and `Enum.SortDirection.Descending` are available for fake MemoryStore sorted maps.
 
@@ -192,9 +194,9 @@ assert(count == 1)
 
 ## Vector2 and Vector3
 
-`Vector2` supports `new`, `zero`, `one`, `xAxis`, `yAxis`, `Dot`, `Lerp`, arithmetic operators, equality, unary minus, and string conversion.
+`Vector2` supports `new`, `zero`, `one`, `xAxis`, `yAxis`, `Magnitude`, `Unit`, `Dot`, `Lerp`, arithmetic operators, equality, unary minus, and string conversion.
 
-`Vector3` supports `new`, `zero`, `one`, `xAxis`, `yAxis`, `zAxis`, `Dot`, `Cross`, `Lerp`, arithmetic operators, equality, unary minus, and string conversion.
+`Vector3` supports `new`, `zero`, `one`, `xAxis`, `yAxis`, `zAxis`, `Magnitude`, `Unit`, `Dot`, `Cross`, `Lerp`, arithmetic operators, equality, unary minus, and string conversion.
 
 ```lua
 local a = Vector3.new(1, 2, 3)
@@ -214,14 +216,18 @@ assert(a:Dot(b) == 32)
 - `CFrame.lookAt(position, target)`
 - `CFrame.Angles(x, y, z)`
 - `CFrame.fromEulerAnglesXYZ(x, y, z)`
+- `CFrame.fromEulerAnglesYXZ(x, y, z)`
 - `CFrame.fromOrientation(x, y, z)`
+- `LookVector`, `RightVector` and `UpVector`
+- `PointToObjectSpace(point)`
+- `ToObjectSpace(cframe)`
 - `ToOrientation()`
 - `ToEulerAnglesXYZ()`
 - `Lerp(other, alpha)`
 - `Inverse()`
 - multiplication, addition, subtraction, equality, and string conversion
 
-It only tracks position and stored orientation values. Operators do not operate on orientation.
+Constructors with a rotation (`Angles`, `fromEulerAngles*`, `fromOrientation`, `lookAt`) give the rotation axes Roblox gives, and `PointToObjectSpace` uses them. Operators, `Lerp`, `Inverse` and `ToObjectSpace` keep only the position.
 
 ## Color3
 
@@ -272,6 +278,10 @@ assert(color:ToHex() == "FF0080")
 - equality and string conversion
 
 Unknown names and numbers fall back to `Medium stone grey`.
+
+## Font
+
+`Font` is data: `Font.new(family, weight, style)`, `Font.fromName(name, weight, style)` and `Font.fromEnum(font)` make fonts with `Family`, `Weight` and `Style` (default `Regular` and `Normal`), which compare equal when all three match. `Font.fromEnum` uses the enum's name as the family.
 
 ## Random
 

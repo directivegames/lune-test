@@ -1,5 +1,17 @@
 local Vector3 = {}
-Vector3.__index = Vector3
+
+function Vector3.__index(self, key)
+	if key == "Magnitude" then
+		return math.sqrt(self.X * self.X + self.Y * self.Y + self.Z * self.Z)
+	elseif key == "Unit" then
+		local magnitude = self.Magnitude
+
+		-- Roblox gives NaN components for the zero vector's Unit.
+		return Vector3.new(self.X / magnitude, self.Y / magnitude, self.Z / magnitude)
+	end
+
+	return Vector3[key]
+end
 
 function Vector3.new(x: number?, y: number?, z: number?)
 	return setmetatable({
