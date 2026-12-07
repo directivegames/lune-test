@@ -23,6 +23,7 @@ Each change is its own commit on `roblox-mono`, and is listed here.
 | `MeshPart`, and `Part.Shape` starting as `Block` | Placement code trusts a block Part's bounds, which are its shape, and checks a mesh's real geometry |
 | Module tree and bytecode reused across sandboxes | Each case built a fresh sandbox from scratch: Perseus's suite took 280 s, now 40 s |
 | ReplicatedFirst, whose `RemoveDefaultLoadingScreen` does nothing | Loading screens run from it, and server code reads their config there |
+| TweenService and TweenInfo, with tweens that finish at once, and the easing and playback state enums | Loading screens build their fades at load time |
 
 ## Rules for a change
 

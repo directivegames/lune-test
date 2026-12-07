@@ -15,13 +15,14 @@ The sandbox exposes:
 - `OverlapParams`
 - `Random`
 - `RaycastParams`
+- `TweenInfo`
 - `UDim`
 - `UDim2`
 - `Vector2`
 - `Vector3`
 - `typeof`, which names fake datatypes and instances as Roblox does (`Vector3`, `CFrame`, `Instance`, `RBXScriptSignal`, ...)
 
-Enum items are their names as strings (`Enum.KeyCode.Q == "Q"`), except `Enum.ContextActionPriority`, whose items have a `Value`. The enums are `AnimationPriority`, `ApplyStrokeMode`, `ContextActionPriority`, `ContextActionResult`, `Font`, `FontStyle`, `FontWeight`, `HumanoidHealthDisplayType`, `HumanoidRigType`, `HumanoidStateType`, `KeyCode`, `Material`, `MouseBehavior`, `NormalId`, `PartType`, `RaycastFilterType`, `SortDirection`, `UserInputState`, `UserInputType` and `ZIndexBehavior`, with the items game code commonly reads.
+Enum items are their names as strings (`Enum.KeyCode.Q == "Q"`), except `Enum.ContextActionPriority`, whose items have a `Value`. The enums are `AnimationPriority`, `ApplyStrokeMode`, `ContextActionPriority`, `ContextActionResult`, `EasingDirection`, `EasingStyle`, `Font`, `FontStyle`, `FontWeight`, `HumanoidHealthDisplayType`, `HumanoidRigType`, `HumanoidStateType`, `KeyCode`, `Material`, `MouseBehavior`, `NormalId`, `PartType`, `PlaybackState`, `RaycastFilterType`, `SortDirection`, `UserInputState`, `UserInputType` and `ZIndexBehavior`, with the items game code commonly reads.
 
 ## Supported Instance Classes
 
@@ -292,6 +293,10 @@ Unknown names and numbers fall back to `Medium stone grey`.
 ## Font
 
 `Font` is data: `Font.new(family, weight, style)`, `Font.fromName(name, weight, style)` and `Font.fromEnum(font)` make fonts with `Family`, `Weight` and `Style` (default `Regular` and `Normal`), which compare equal when all three match. `Font.fromEnum` uses the enum's name as the family.
+
+## TweenInfo
+
+`TweenInfo.new(time, easingStyle, easingDirection, repeatCount, reverses, delayTime)` is data with Roblox's defaults: 1 s, `Enum.EasingStyle.Quad`, `Enum.EasingDirection.Out`, no repeats, no reverse, no delay. `TweenService` takes it; see [Services](services.md).
 
 ## RaycastParams and OverlapParams
 

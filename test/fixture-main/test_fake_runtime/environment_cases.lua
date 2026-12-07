@@ -60,6 +60,7 @@ function m.environmentAvailabilityOverridesAndErrorsAreActionable()
 			Players = false,
 			ReplicatedFirst = false,
 			ReplicatedStorage = false,
+			TweenService = false,
 			ServerScriptService = false,
 			ServerStorage = false,
 			StarterPlayer = false,
@@ -511,6 +512,39 @@ function m.replicatedFirstIsAvailable()
 
 	assertEqual(replicatedFirst.ClassName, "ReplicatedFirst")
 	replicatedFirst:RemoveDefaultLoadingScreen()
+end
+
+function m.tweensFinishAtOnce()
+	local env = createEnvironment({
+		activePlayers = {},
+	})
+	local tweenService = env.game:GetService("TweenService")
+	local info = env.globals.TweenInfo.new(0.5)
+
+	assertEqual(info.Time, 0.5)
+	assertEqual(info.EasingStyle, Enum.EasingStyle.Quad)
+	assertEqual(info.EasingDirection, Enum.EasingDirection.Out)
+	assertEqual(env.globals.typeof(info), "TweenInfo")
+
+	local part = env.Instance.new("Part")
+	part.Transparency = 0
+	local tween = tweenService:Create(part, info, { Transparency = 1 })
+	local finished = nil
+	tween.Completed:Connect(function(state)
+		finished = state
+	end)
+
+	assertEqual(tween.PlaybackState, Enum.PlaybackState.Begin)
+	assertEqual(part.Transparency, 0)
+	tween:Play()
+	assertEqual(part.Transparency, 1)
+	assertEqual(tween.PlaybackState, Enum.PlaybackState.Completed)
+	assertEqual(finished, Enum.PlaybackState.Completed)
+
+	local cancelled = tweenService:Create(part, info, { Transparency = 0 })
+	cancelled:Cancel()
+	assertEqual(cancelled.PlaybackState, Enum.PlaybackState.Cancelled)
+	assertEqual(part.Transparency, 1)
 end
 
 return m

@@ -6,6 +6,7 @@ local CFrame = require("./CFrame")
 local ClassData = require("./ClassData")
 local Color3 = require("./Color3")
 local ContextActionService = require("./ContextActionService")
+local Tween = require("./Tween")
 local Font = require("./Font")
 local InstanceModule = require("./Instance")
 local Random = require("./Random")
@@ -36,6 +37,7 @@ local defaultAvailableServices = {
 	ServerScriptService = true,
 	ServerStorage = true,
 	StarterPlayer = true,
+	TweenService = true,
 	UserInputService = true,
 	Workspace = true,
 }
@@ -51,6 +53,7 @@ local builtInServiceNames = {
 	"ServerScriptService",
 	"ServerStorage",
 	"StarterPlayer",
+	"TweenService",
 	"UserInputService",
 	"Workspace",
 }
@@ -1008,6 +1011,13 @@ function Environment:_createMemoryStoreService()
 	return service
 end
 
+-- Tweens finish at once (see Tween.lua).
+function Environment:_createTweenService()
+	local service = self:_createGenericService("TweenService")
+	Tween.TweenService.install(service, self._signalRegistry)
+	return service
+end
+
 -- There is no default loading screen to remove; the call does nothing.
 function Environment:_createReplicatedFirst()
 	local service = self:_createGenericService("ReplicatedFirst")
@@ -1092,6 +1102,10 @@ function Environment:_instantiateService(serviceName: string)
 		return self:_createReplicatedFirst()
 	end
 
+	if serviceName == "TweenService" then
+		return self:_createTweenService()
+	end
+
 	return self:_createGenericService(serviceName)
 end
 
@@ -1143,6 +1157,7 @@ function Environment:_refreshGlobals()
 		OverlapParams = SpatialQueryParams.OverlapParams,
 		Random = Random,
 		RaycastParams = SpatialQueryParams.RaycastParams,
+		TweenInfo = Tween.TweenInfo,
 		UDim = UDim,
 		UDim2 = UDim2,
 		Vector2 = Vector2,

@@ -19,6 +19,7 @@ By default, these services are available:
 - `ServerScriptService`
 - `ServerStorage`
 - `StarterPlayer`
+- `TweenService`, whose tweens finish at once (see below)
 - `UserInputService`
 - `Workspace`
 
@@ -123,6 +124,17 @@ userInput.IsKeyDown = function(_, keyCode)
 end
 
 assert(userInput:IsKeyDown(Enum.KeyCode.W))
+```
+
+## TweenService
+
+`TweenService:Create(instance, tweenInfo, goals)` returns a tween with `Instance`, `TweenInfo`, `PlaybackState` and `Completed`. Nothing animates: `Play()` sets every goal on the instance at once, sets `PlaybackState` to `Enum.PlaybackState.Completed` and fires `Completed` with it. `Pause()` and `Cancel()` change the state of a tween that hasn't finished, and `Cancel()` fires `Completed` with `Cancelled`. A test reads the end state after `Play()`.
+
+```lua
+local tweens = game:GetService("TweenService")
+local tween = tweens:Create(part, TweenInfo.new(0.5), { Transparency = 1 })
+tween:Play()
+assert(part.Transparency == 1)
 ```
 
 ## ContextActionService
