@@ -30,6 +30,7 @@ local defaultAvailableServices = {
 	ContextActionService = true,
 	MemoryStoreService = true,
 	Players = true,
+	ReplicatedFirst = true,
 	ReplicatedStorage = true,
 	RunService = true,
 	ServerScriptService = true,
@@ -44,6 +45,7 @@ local builtInServiceNames = {
 	"ContextActionService",
 	"MemoryStoreService",
 	"Players",
+	"ReplicatedFirst",
 	"ReplicatedStorage",
 	"RunService",
 	"ServerScriptService",
@@ -1006,6 +1008,13 @@ function Environment:_createMemoryStoreService()
 	return service
 end
 
+-- There is no default loading screen to remove; the call does nothing.
+function Environment:_createReplicatedFirst()
+	local service = self:_createGenericService("ReplicatedFirst")
+	service.RemoveDefaultLoadingScreen = function() end
+	return service
+end
+
 -- No input device: nothing is pressed, the mouse sits at the origin, and the last input was the keyboard. Tests
 -- fire the input signals themselves, or replace these functions.
 function Environment:_createUserInputService()
@@ -1077,6 +1086,10 @@ function Environment:_instantiateService(serviceName: string)
 
 	if serviceName == "ContextActionService" then
 		return self:_createContextActionService()
+	end
+
+	if serviceName == "ReplicatedFirst" then
+		return self:_createReplicatedFirst()
 	end
 
 	return self:_createGenericService(serviceName)

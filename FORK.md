@@ -22,6 +22,7 @@ Each change is its own commit on `roblox-mono`, and is listed here.
 | ContextActionService, RaycastParams, OverlapParams, and the material, part type and raycast filter enums | Weapon, ability and targeting code builds params and binds actions at load time |
 | `MeshPart`, and `Part.Shape` starting as `Block` | Placement code trusts a block Part's bounds, which are its shape, and checks a mesh's real geometry |
 | Module tree and bytecode reused across sandboxes | Each case built a fresh sandbox from scratch: Perseus's suite took 280 s, now 40 s |
+| ReplicatedFirst, whose `RemoveDefaultLoadingScreen` does nothing | Loading screens run from it, and server code reads their config there |
 
 ## Rules for a change
 

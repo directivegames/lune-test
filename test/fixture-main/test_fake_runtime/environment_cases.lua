@@ -58,6 +58,7 @@ function m.environmentAvailabilityOverridesAndErrorsAreActionable()
 			ContextActionService = false,
 			MemoryStoreService = false,
 			Players = false,
+			ReplicatedFirst = false,
 			ReplicatedStorage = false,
 			ServerScriptService = false,
 			ServerStorage = false,
@@ -500,6 +501,16 @@ function m.enumItemsAreTheirNames()
 	assertEqual(Enum.KeyCode.Q, "Q")
 	assertEqual(Enum.FontWeight.Bold, "Bold")
 	assert(Enum.ContextActionPriority.High.Value > Enum.ContextActionPriority.Default.Value)
+end
+
+function m.replicatedFirstIsAvailable()
+	local env = createEnvironment({
+		activePlayers = {},
+	})
+	local replicatedFirst = env.game:GetService("ReplicatedFirst")
+
+	assertEqual(replicatedFirst.ClassName, "ReplicatedFirst")
+	replicatedFirst:RemoveDefaultLoadingScreen()
 end
 
 return m

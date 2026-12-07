@@ -13,6 +13,7 @@ By default, these services are available:
 - `ContextActionService`
 - `MemoryStoreService`
 - `Players`
+- `ReplicatedFirst`, whose `RemoveDefaultLoadingScreen()` does nothing
 - `ReplicatedStorage`
 - `RunService`
 - `ServerScriptService`
